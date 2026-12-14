@@ -1,46 +1,48 @@
 # Fama-French Factor Model Analysis
 
 ## The Objective
-A Python-based financial model that runs Fama-French 3-Factor and 5-Factor OLS regressions on an equity portfolio to determine its underlying exposure to market risk, size premiums, and value premiums, isolating true alpha from structural factor returns.
+I used Python to compare the Fama–French three-factor and five-factor models on the same ten stocks. The script averages the individual stocks' daily returns, subtracts the risk-free rate, and fits both models using ordinary least squares. My question was how much the two extra factors help explain day-to-day changes in the portfolio's excess return.
 
 ## The Factors (Plain English)
-* **Market Risk (Mkt-RF):** The portfolio's sensitivity to the broader equity market (Beta).
-* **Size (SMB - Small Minus Big):** The historic excess return of small-cap equities over large-cap equities.
-* **Value (HML - High Minus Low):** The historic excess return of value stocks (high book-to-market ratio) over growth stocks.
+* **Market (Mkt-RF)** measures the market return above the risk-free rate. The estimated coefficient on this factor is the portfolio's market beta.
+* **Size (SMB)** measures the return difference between small and large companies.
+* **Value (HML)** measures the return difference between stocks with high and low book-to-market ratios.
+* **Profitability (RMW)** compares firms with robust and weak operating profitability.
+* **Investment (CMA)** compares firms that invest conservatively with firms that invest aggressively.
 
 ## Visual Analytics
 
 ### 1. Factor Exposure (Loadings)
-This bar chart visualizes the OLS regression coefficients with 95% confidence intervals, clearly demonstrating the portfolio's large-cap and value tilts.
+The bars show the estimated three-factor loadings. The intervals show the uncertainty around each estimate.
 ![3-Factor Coefficients](output/three_factor_coefficients.png)
 
-### 2. Model Accuracy (Actual vs. Fitted)
-A scatter plot of actual excess returns versus the model-fitted excess returns. The tight clustering along the regression line visually reinforces the high explanatory power (R-squared = 0.8698) of the 3-Factor model for this specific portfolio.
+### 2. In-sample fit (actual vs. fitted)
+Each point compares a day's observed excess return with the fitted return for the same day. The difference between the two is the residual.
 ![Actual vs Fitted](output/actual_vs_fitted_excess_returns.png)
 
 ### 3. Historical Performance
 The cumulative return of the analyzed portfolio compared against the broader market over the observation period. 
 ![Cumulative Return](output/cumulative_portfolio_vs_market.png)
 
-## Interpretation of Sample Portfolio Backtest
-Based on a 930-day historical backtest, the 3-Factor regression model successfully explained ~87% of the portfolio's variance (R-squared = 0.8698). 
+## Reading the sample results
+In the saved example, the three-factor model explained about 87% of the variation in daily excess returns (R² = 0.8698). That measures how closely the model fit this sample. Forecasting accuracy would require a separate test on new data.
 
-* **Market Exposure (Mkt-RF = 0.965):** The portfolio moves almost perfectly in sync with the broader market. It is not structurally market-neutral.
-* **Size Exposure (SMB = -0.155):** The negative coefficient indicates a definitive large-cap bias. The portfolio structurally underweights small-cap equities.
-* **Value Exposure (HML = 0.339):** The positive coefficient reveals a strong, statistically significant tilt toward value stocks over growth stocks. 
-* **Alpha Analysis:** The portfolio's daily alpha (0.000089) has a p-value of 0.467, meaning it is not statistically significant. This is an expected and positive result for this specific asset mix: it proves that the portfolio's returns are entirely explained by its exposure to the market, large-cap, and value factors, rather than unexplained idiosyncratic manager skill.
+* **Market beta (0.965)** — Holding size and value constant, a one-percentage-point increase in the market's excess return was associated with a 0.965-percentage-point increase in the portfolio's excess return.
+* **Size loading (−0.155)** — The negative estimate suggests that the portfolio behaved more like large-cap stocks in this sample.
+* **Value loading (0.339)** — The positive estimate suggests that the portfolio tended to do better when value stocks outperformed growth stocks, holding the other factors constant.
+* **Daily alpha (0.000089)** — The estimated intercept is about 0.89 basis points per day. With a p-value of 0.467, the sample provides insufficient evidence to distinguish alpha from zero at the 5% level. The estimate still leaves uncertainty about the true alpha.
 
-**Note on the 5-Factor Extension:** Running the portfolio through the Fama-French 5-Factor model (adding Profitability and Investment factors) only increased the R-squared by 0.002. Because the explanatory power gained was negligible, the 3-Factor model remains the most efficient lens for analyzing this specific portfolio.
+**What did the extra factors add?** Adding profitability and investment increased R² by 0.002, or 0.2 percentage points. The simpler model captured almost as much variation for these stocks over this period. I would repeat the comparison on a different portfolio or time period before generalizing.
 
 ## Limitations and Dynamic Risk
 
-* **The Flaw of Static Betas:** Standard OLS regressions assume factor loadings remain constant over the entire observation period. As visualized below in the Rolling 60-Day Market Beta chart, the portfolio's actual sensitivity to the market fluctuated heavily between 0.4 and 1.2. The static beta of 0.965 from the summary output masks these significant regime shifts.
+* **Changing market exposure.** The chart estimates beta in rolling 60-trading-day windows using the covariance of portfolio and market excess returns divided by the variance of market excess returns. This calculation uses only the market factor, while the full-sample regression also controls for size and value. Short windows also produce noisier estimates.
 ![Rolling 60-Day Beta](output/rolling_60_day_market_beta.png)
 
-* **Survivorship Bias:** The underlying historical data may be subject to survivorship bias depending on the portfolio constituents selected.
-* **Missing Factors:** While the 5-Factor model addresses profitability and investment, this analysis does not currently account for Momentum (UMD), which can be a significant driver of short-term excess returns.
+* **Stock selection.** Choosing today's companies for a historical comparison can introduce survivorship bias.
+* **Omitted factors.** Neither specification includes momentum. Other risks and company-specific events can also affect returns.
 
 ## Usage
-1. Clone the repository.
-2. Install dependencies: `pip install -r requirements.txt`
-3. Execute the model: `python src/fama_french_model.py`
+1. Clone the repository and open its root directory.
+2. Install the dependencies with `python -m pip install -r requirements.txt`.
+3. Run `python fama_french_model.py` to print the regression results and save the charts in `output/`.
