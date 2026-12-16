@@ -1,0 +1,3 @@
+Null hypothesis,Start,End,Days,HAC lags,p
+FF5 RMW and CMA both zero,2019-01-02,2024-12-31,1510,5,0.0141801589
+Equal rolling FF3 and FF5 mean squared errors,2021-01-04,2024-12-31,1005,5,0.170083524
