@@ -1,6 +1,7 @@
-yfinance
-pandas-datareader
-pandas
-numpy
-statsmodels
-matplotlib
+yfinance>=1.2,<2
+pandas-datareader==0.10.0
+pandas>=2.2,<3
+numpy>=1.26,<3
+statsmodels>=0.14.4,<0.15
+matplotlib>=3.8,<4
+setuptools>=68; python_version >= "3.12"
